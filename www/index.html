@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmTrack</title>
+    <link rel="manifest" href="/assets/manifest-ClW1jtP6.json">
+    <meta name="theme-color" content="#628968">
+    <link rel="apple-touch-icon" href="/assets/icon-192-CD4OPbRm.png">
+  <script type="module" crossorigin src="/assets/index-BsXuzc5e.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DdJWDJJF.css">
+</head>
+<body>
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="logo">
+            <h1>🌱 FarmTrack</h1>
+            <p>Grow smarter, farm better</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" onclick="showPage('Home')">
+                <span class="emoji">🏠</span><span class="nav-label">Home</span>
+            </button>
+            <button class="nav-item" onclick="showPage('Photo Diagnosis')">
+                <span class="emoji">📷</span><span class="nav-label">Photo Diagnosis</span>
+            </button>
+            <button class="nav-item" onclick="showPage('Problem Library')">
+                <span class="emoji">📖</span><span class="nav-label">Problem Library</span>
+            </button>
+            <button class="nav-item" onclick="showPage('Crop Records')">
+                <span class="emoji">🌱</span><span class="nav-label">Crop Records</span>
+            </button>
+            <button class="nav-item" onclick="showPage('Farming Alerts')">
+                <span class="emoji">🔔</span><span class="nav-label">Farming Alerts</span>
+            </button>
+            <button class="nav-item" onclick="showPage('Weather Forecast')">
+                <span class="emoji">⛅</span><span class="nav-label">Weather</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>FarmTrack 🌿</p>
+            <small>Your farming companion</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <!-- HOME -->
+        <div id="home-page">
+            <header class="top-header">
+                <div>
+                    <h2>Welcome to FarmTrack!</h2>
+                    <p>Manage your crops and keep them healthy.</p>
+                </div>
+                <div class="header-icon">🌿</div>
+            </header>
+
+            <section class="diagnosis-banner">
+                <div class="banner-content">
+                    <p class="small-heading">CROP HEALTH</p>
+                    <h2>Identify a Crop Problem</h2>
+                    <p>Take a photo of your crop to identify the plant.</p>
+                    <button onclick="showPage('Photo Diagnosis')">
+                        📷 Diagnose Crop Problem
+                    </button>
+                </div>
+            </section>
+
+            <section class="weather-card">
+                <p class="small-heading">TODAY'S WEATHER</p>
+                <h2 id="temperature">Weather not loaded</h2>
+                <p id="weather-description">Allow location to see your local weather.</p>
+                <p id="location-name">Location not detected</p>
+                <button class="small-add" onclick="getWeather()">↻ Update Weather</button>
+            </section>
+
+            <section class="recent-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Recent Diagnoses</h2>
+                        <p>Your recently identified plants.</p>
+                    </div>
+                </div>
+                <div id="diagnosis-list">
+                    <p class="empty-message">No diagnoses yet. Your results will appear here automatically.</p>
+                </div>
+            </section>
+
+            <section class="crops-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Your Saved Crops</h2>
+                        <p>Keep track of the crops you grow.</p>
+                    </div>
+                </div>
+                <div class="crop-list" id="crop-list">
+                    <p class="empty-message">No crops added yet.</p>
+                </div>
+            </section>
+
+            <div id="message" role="status"></div>
+
+            <footer class="footer">
+                <p>FarmTrack © 2026</p>
+                <p>Helping farmers grow healthier crops 🌱</p>
+            </footer>
+        </div>
+
+        <!-- PROBLEM LIBRARY -->
+        <section id="problem-library-page" class="problem-library-page" style="display:none;">
+            <div class="photo-header">
+                <button class="back-button" onclick="showPage('Home')" aria-label="Go back">←</button>
+                <h2>Problem Library</h2>
+            </div>
+
+            <p class="library-description">View and manage your saved plant identifications.</p>
+
+            <div class="library-search">
+                <span>⌕</span>
+                <input type="text" id="library-search"
+                       placeholder="Search saved plants..."
+                       oninput="displayProblemLibrary()">
+            </div>
+
+            <div id="problem-library-list" class="problem-library-list">
+                <div class="library-empty">
+                    <span>🌱</span>
+                    <h3>Your library is empty</h3>
+                    <p>Once you identify and save a plant, its results will appear here.</p>
+                </div>
+            </div>
+
+            <button class="photo-action-button gallery-button"
+                    onclick="showPage('Photo Diagnosis')">
+                📷 Diagnose with Photo
+            </button>
+        </section>
+
+        <!-- PHOTO DIAGNOSIS -->
+        <section id="photo-diagnosis-page" class="photo-diagnosis-page" style="display:none;">
+            <div id="photo-diagnosis-main">
+                <div class="photo-header">
+                    <button class="back-button" onclick="showPage('Home')" aria-label="Go back">←</button>
+                    <h2>Photo Diagnosis</h2>
+                </div>
+
+                <p class="photo-description">
+                    Take a clear photo of the affected leaf or plant to identify the plant.
+                </p>
+
+                <div class="photo-upload-area">
+                    <div class="photo-placeholder" id="photo-placeholder">
+                        <div class="camera-icon">📷</div>
+                        <h3>Align leaf inside frame</h3>
+                        <p>Avoid dark shadows or blurry background</p>
+                    </div>
+
+                    <div class="photo-preview-container" id="photo-preview-container" style="display:none;">
+                        <img id="photo-preview" class="photo-preview" alt="Selected crop photo">
+                        <button class="delete-photo" id="delete-photo-button"
+                                onclick="deleteSelectedPhoto()" aria-label="Delete selected photo">×</button>
+                    </div>
+
+                    <div id="camera-container" style="display:none;">
+                        <video id="camera-preview" autoplay playsinline></video>
+                    </div>
+                </div>
+
+                <div class="camera-controls" id="camera-controls" style="display:none;">
+                    <button onclick="capturePhoto()">📷 Take Picture</button>
+                    <button onclick="closeCamera()">Cancel</button>
+                </div>
+
+                <canvas id="camera-canvas" style="display:none;"></canvas>
+
+                <input type="file" id="camera-input" class="photo-input"
+                       accept="image/*" capture="environment"
+                       onchange="handlePhotoUpload(event)">
+
+                <input type="file" id="gallery-input" class="photo-input"
+                       accept="image/*" onchange="handlePhotoUpload(event)">
+
+                <button class="photo-action-button live-photo-button" onclick="openCamera()">
+                    📷 Take Live Photo
+                </button>
+                <button class="photo-action-button gallery-button"
+                        onclick="document.getElementById('gallery-input').click()">
+                    ▣ Upload from Gallery
+                </button>
+                <button class="photo-action-button results-button" id="results-button"
+                        onclick="showDiagnosisResults()" disabled>
+                    🔍 Show Diagnosis Results
+                </button>
+            </div>
+
+            <!-- RESULTS -->
+            <div id="diagnosis-results-page" class="diagnosis-results-page" style="display:none;">
+                <div class="photo-header results-header">
+                    <button class="back-button" onclick="backFromResults()" aria-label="Go back">←</button>
+                    <h2>Diagnosis Results</h2>
+                </div>
+
+                <section class="diagnosis-banner results-banner">
+                    <div class="banner-content">
+                        <p class="small-heading">PLANT IDENTIFICATION</p>
+                        <h2 id="detected-problem">Analysing your plant...</h2>
+                        <p id="diagnosis-status">Your plant identification will appear here.</p>
+                        <span id="confidence-score" class="confidence-score">Confidence: Waiting...</span>
+                    </div>
+                </section>
+
+                <section class="result-card">
+                    <h3>🌿 Plant Reference Image</h3>
+                    <div class="results-image-container">
+                        <img id="reference-photo" alt="Reference image of identified plant" style="display:none;">
+                        <div id="reference-placeholder" class="reference-placeholder">
+                            <span>🌱</span>
+                            <p>Reference image will appear here after identification.</p>
+                        </div>
+                    </div>
+                    <p id="reference-caption" class="reference-caption">No reference image available yet.</p>
+                </section>
+
+                <section class="result-card">
+                    <h3>📷 Your Uploaded Plant</h3>
+                    <div class="results-image-container">
+                        <img id="results-photo" alt="Your uploaded plant photo">
+                    </div>
+                </section>
+
+                <section class="result-card">
+                    <h3>🌱 Identified Plant</h3>
+                    <div class="crop-information">
+                        <p class="info-label">Common Name</p>
+                        <h2 id="common-name">Waiting for identification...</h2>
+                        <p class="info-label">Scientific Name</p>
+                        <p id="scientific-name">Not available yet</p>
+                        <p class="info-label">Plant Family</p>
+                        <p id="plant-family">Not available yet</p>
+                    </div>
+                </section>
+
+                <section class="result-card">
+                    <h3>🔎 Plant Health Information</h3>
+                    <ul id="detected-symptoms" class="results-list">
+                        <li>This service identifies plant species. It does not confirm plant diseases.</li>
+                    </ul>
+                </section>
+
+                <section class="result-card">
+                    <h3>💡 Recommended Next Steps</h3>
+                    <ol id="recommended-solutions" class="results-list">
+                        <li>Check your plant for visible changes or damage.</li>
+                        <li>Take a closer photo of any affected leaves or stems.</li>
+                        <li>Ask an agricultural expert if you notice signs of disease.</li>
+                    </ol>
+                </section>
+
+                <p class="diagnosis-disclaimer">
+                    Plant identification is an AI-supported suggestion, not a confirmed diagnosis
+                    of plant health or disease.
+                </p>
+
+                <button class="photo-action-button results-save-button"
+                        id="save-crop-button" onclick="saveToProblemLibrary()" disabled>
+                    📖 Save to Problem Library
+                </button>
+                <button class="photo-action-button gallery-button" onclick="backFromResults()">
+                    ← Back
+                </button>
+            </div>
+        </section>
+
+        <!-- CROP RECORDS -->
+        <section id="crop-records-page" class="crop-records-page" style="display:none;">
+            <div class="crop-records-heading">
+                <h2>Crop Records</h2>
+                <p>Manage your currently planted crops</p>
+            </div>
+            <div id="crop-records-list" class="crop-records-list"></div>
+            <button class="add-crop-button" onclick="openAddCropPage()" aria-label="Add a new crop">+</button>
+        </section>
+
+        <!-- ADD NEW CROP -->
+        <section id="add-crop-page" class="add-crop-page" style="display:none;">
+            <div class="add-crop-header">
+                <button class="back-button" onclick="showPage('Crop Records')" aria-label="Go back">←</button>
+                <h2>Add New Crop</h2>
+            </div>
+
+            <div class="add-crop-field">
+                <label for="new-crop-type">CROP TYPE</label>
+                <input type="text" id="new-crop-type"
+                       placeholder="Enter crop name (e.g. Tomato, Maize)" autocomplete="off">
+            </div>
+
+            <div class="add-crop-field">
+                <label for="crop-photo">PLANT PHOTO</label>
+                <div class="crop-photo-upload">
+                    <input type="file" id="crop-photo" accept="image/*" onchange="previewCropPhoto(event)">
+                    <label for="crop-photo" class="crop-photo-button">
+                        <span>＋</span>
+                        <span>Upload Plant Photo</span>
+                        <small>Choose a photo from your device</small>
+                    </label>
+                    <img id="crop-photo-preview" class="crop-photo-preview"
+                         style="display:none;" alt="Uploaded plant preview">
+                </div>
+            </div>
+
+            <div class="add-crop-field">
+                <label for="planting-date">PLANTING DATE</label>
+                <input type="date" id="planting-date" onchange="updateExpectedHarvest()">
+            </div>
+
+            <div class="add-crop-field">
+                <label>WATERING FREQUENCY</label>
+                <div class="watering-options">
+                    <button type="button" class="watering-option"
+                            onclick="selectWateringFrequency('Daily', this)">Daily</button>
+                    <button type="button" class="watering-option"
+                            onclick="selectWateringFrequency('Every 2 Days', this)">Every 2 Days</button>
+                    <button type="button" class="watering-option active"
+                            onclick="selectWateringFrequency('Every 3 Days', this)">Every 3 Days</button>
+                    <button type="button" class="watering-option"
+                            onclick="selectWateringFrequency('Weekly', this)">Weekly</button>
+                </div>
+            </div>
+
+            <div class="expected-harvest-card">
+                <p class="harvest-label">EXPECTED HARVEST</p>
+                <h3>Automatically computed as 90 Days</h3>
+                <p id="expected-harvest-date">Select a planting date to calculate.</p>
+            </div>
+
+            <button class="save-new-crop-button" onclick="saveNewCrop()">
+                Save Crop to FarmTrack
+            </button>
+        </section>
+
+        <!-- FARMING ALERTS -->
+<section id="farming-alerts-page" class="simple-page farming-alerts-page" style="display:none;">
+
+    <div class="farming-alerts-header">
+        <h2>Farming Alerts</h2>
+        <p>Watering schedules & upcoming tasks</p>
+    </div>
+
+    <!-- WATERING DUE -->
+    <h3 class="alerts-section-title">Watering Due</h3>
+    <div id="watering-alerts-list" class="alerts-task-list"></div>
+
+    <!-- HARVEST AND TASKS -->
+    <h3 class="alerts-section-title harvest-title">Harvest & Tasks</h3>
+    <div id="harvest-alerts-list" class="alerts-task-list"></div>
+
+</section>
+
+
+<!-- WEATHER FORECAST -->
+<section id="weather-forecast-page" class="simple-page weather-forecast-page" style="display:none;">
+
+    <!-- HEADER -->
+    <div class="weather-forecast-header">
+        <h2>Weather Forecast</h2>
+        <p>Plan farm activities based on forecast</p>
+    </div>
+
+    <!-- CURRENT WEATHER -->
+    <div class="current-weather-forecast">
+
+        <div id="forecast-weather-icon" class="forecast-main-icon">⛅</div>
+
+        <h1 id="forecast-temperature">--°C</h1>
+
+        <h3 id="forecast-description">Loading weather...</h3>
+
+        <p id="forecast-rain-humidity">
+            Rain Probability: --% · Humidity: --%
+        </p>
+
+        <p id="forecast-location">Detecting location...</p>
+
+        <button class="forecast-refresh-button" onclick="getWeather()">
+            ↻ Update Weather
+        </button>
+    </div>
+
+    <!-- HOURLY FORECAST -->
+    <h3 class="forecast-section-title">Hourly Forecast</h3>
+
+    <div id="hourly-forecast-list" class="hourly-forecast-list">
+        <div class="hourly-weather-card">
+            <p>--</p>
+            <span>⛅</span>
+            <h4>--°C</h4>
+        </div>
+    </div>
+
+    <!-- 5-DAY FORECAST -->
+    <h3 class="forecast-section-title five-day-title">5-Day Forecast</h3>
+
+    <div id="five-day-forecast-list" class="five-day-forecast-list">
+        <div class="daily-weather-card">
+            <strong>--</strong>
+            <span>⛅ --</span>
+            <strong>--° / --°</strong>
+        </div>
+    </div>
+
+    <p class="forecast-source">
+        Weather information provided by Open-Meteo.
+    </p>
+
+</section>
+
+<!-- ==========================================
+     CROP DETAILS PAGE
+========================================== -->
+
+<div id="crop-details-page" class="crop-details-page" style="display:none;">
+
+    <!-- HEADER -->
+    <div class="crop-details-header">
+        <button class="crop-details-back" onclick="showPage('Crop Records')">‹</button>
+        <h2 id="crop-details-name">Crop Name</h2>
+    </div>
+
+    <!-- PLANT PHOTO -->
+<div class="crop-details-photo" id="crop-details-photo-box"
+     onclick="uploadCropDetailsPhoto()">
+
+    <img id="crop-details-image" src="" alt="Crop photo" style="display:none;">
+
+    <div id="crop-details-photo-placeholder">
+        <span>＋</span>
+        <p>Upload Crop Photo</p>
+        <small>Tap to add a photo</small>
+    </div>
+
+    <input type="file"
+           id="crop-details-photo-input"
+           accept="image/*"
+           style="display:none;"
+           onchange="saveCropDetailsPhoto(event)">
+</div>
+
+    <!-- INFORMATION CARDS -->
+    <div class="crop-details-grid">
+
+        <div class="crop-info-card">
+            <small>PLANTED ON</small>
+            <h3 id="crop-details-planting-date">--</h3>
+        </div>
+
+        <div class="crop-info-card">
+            <small>WATERING PLAN</small>
+            <h3 id="crop-details-watering">--</h3>
+        </div>
+
+        <div class="crop-info-card">
+            <small>RAINFALL THIS WEEK</small>
+            <h3 id="crop-details-rainfall">--</h3>
+        </div>
+
+        <div class="crop-info-card">
+            <small>EXPECTED HARVEST</small>
+            <h3 id="crop-details-harvest">--</h3>
+        </div>
+
+    </div>
+
+    <!-- HEALTH STATUS -->
+    <div class="crop-health-card">
+        <small>HEALTH STATUS</small>
+        <h3 id="crop-details-health">Healthy & On Track</h3>
+        <p id="crop-details-health-message">
+            No problems recorded yet.
+        </p>
+    </div>
+
+    <!-- BUTTONS -->
+<div class="crop-details-buttons">
+    <button class="crop-record-problem-btn" onclick="recordCropProblem()">
+        ♧ Record Problem
+    </button>
+</div>
+
+    <!-- LAST WATERED -->
+    <p id="crop-last-watered" class="crop-last-watered"></p>
+
+</div>
+
+    </main>
+</div>
+
+</body>
+</html>
